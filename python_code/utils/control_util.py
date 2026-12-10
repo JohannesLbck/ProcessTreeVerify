@@ -31,7 +31,8 @@ def siblings(a, b, parentmap):
 ## find ele by label
 def exists_by_label(root, mlabel):
     namespace = {"ns0": "http://cpee.org/ns/description/1.0"}
-    for call in root.findall(".//ns0:call", namespace):
+    calls = root.findall(".//ns0:call", namespace) + root.findall(".//ns0:manipulate", namespace)
+    for call in calls:
         label = call.find("ns0:parameters/ns0:label", namespace)
         if label is not None and label.text == mlabel:
             return call 
