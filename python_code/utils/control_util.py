@@ -16,7 +16,7 @@ import xml.etree.ElementTree as ET
 
 
 def siblings(a, b, parentmap):
-    parent = parentmap[a] 
+    parent = parentmap[a]
     if parent is None or parent is not parentmap[b]:
         return False
 
@@ -28,14 +28,20 @@ def siblings(a, b, parentmap):
         return False
 
 
+def is_activity(elem):
+    return elem.tag in ("{http://cpee.org/ns/description/1.0}call", "{http://cpee.org/ns/description/1.0}manipulate")
+
 ## find ele by label
 def exists_by_label(root, mlabel):
     namespace = {"ns0": "http://cpee.org/ns/description/1.0"}
-    calls = root.findall(".//ns0:call", namespace) + root.findall(".//ns0:manipulate", namespace)
-    for call in calls:
-        label = call.find("ns0:parameters/ns0:label", namespace)
-        if label is not None and label.text == mlabel:
-            return call 
+    activities = [elem for elem in root.iter() if is_activity(elem)]
+    for elem in sorted(activities, key=lambda elem: elem.tag.endswith("manipulate")):
+        if elem.tag.endswith("manipulate"):
+            label = elem.get("label")
+        else:
+            label = elem.findtext("ns0:parameters/ns0:label", namespaces=namespace)
+        if label is not None and label == mlabel:
+            return elem
     return None
 
 ## Helper: Returns the ancestors of two elements 
@@ -139,7 +145,7 @@ def directly_follows_must(root, ele1, ele2):
         return False 
     elif parallel > shared_par_branch:
         return False 
-    elements = [elem for elem in root.iter() if elem.tag.endswith('call') or elem.tag.endswith("terminate") or elem.tag.endswith("start_activity")or elem.tag.endswith("end_activity")]
+    elements = [elem for elem in root.iter() if is_activity(elem) or elem.tag.endswith("terminate") or elem.tag.endswith("start_activity")or elem.tag.endswith("end_activity")]
     for i in range(len(elements) - 1):
         if elements[i] is ele1 and elements[i + 1] is ele2:
             return True 
@@ -167,17 +173,17 @@ def directly_follows_can(root, ele1, ele2):
         return False
     elif parallel > shared_par_branch:
         return False
-    elements = [elem for elem in root.iter() if elem.tag.endswith('call')]
+    elements = [elem for elem in root.iter() if is_activity(elem)]
     for i in range(len(elements) - 1):
         if elements[i] is ele1 and elements[i + 1] is ele2:
             return True
     last_in_branch = False
     for ancestor in ancestors1:
         if ancestor.tag.endswith("parallel") or ancestor.tag.endswith("choose"):
-            elementsall = [elem for elem in root.iter() if elem.tag.endswith("call") or elem.tag.endswith("parallel") or elem.tag.endswith("choose") or elem.tag.endswith("parallel_branch") or elem.tag.endswith("alternative") or elem.tag.endswith("otherwise")]
+            elementsall = [elem for elem in root.iter() if is_activity(elem) or elem.tag.endswith("parallel") or elem.tag.endswith("choose") or elem.tag.endswith("parallel_branch") or elem.tag.endswith("alternative") or elem.tag.endswith("otherwise")]
             for i in range(len(elementsall)-1):
                 if elementsall[i] is ele1:
-                    if not elementsall[i + 1].tag.endswith("call"):
+                    if not is_activity(elementsall[i + 1]):
                         last_in_branch = True
                 if elementsall[i] is ele2:
                     return last_in_branch and not shared_ex_branch == exclusive 
