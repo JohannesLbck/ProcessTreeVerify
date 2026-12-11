@@ -98,9 +98,11 @@ def combine_sub_trees(tree):
     # Iterate over the subprocess elements and replace them in the same loop
     for elem in tree.findall(".//ns0:call[@endpoint='subprocess']", ns1):
         url_elem = elem.find("ns0:parameters/ns0:arguments/ns0:url", ns1)
-        url = url_elem.text
-        if url is not None:
+        if url_elem is not None:
             url = url_elem.text
+        else:
+            url = None
+        if url is not None:
             logger.info(f"Fetching XML for subprocess from URL: {url}")            
             try:
                 # Fetch the XML from the URL
