@@ -32,7 +32,11 @@ def exists(tree, a, log_missing=True):
     if a is None:
         return None
     if isinstance(a, ET.Element):
-        return a
+        ## An element is only valid inside the scope it is checked against (e.g. a branch),
+        ## otherwise composed patterns like condition_eventually_follows(cond, send_exist(...)) give false positives
+        if a is tree or any(ele is a for ele in tree.iter()):
+            return a
+        return None
     elif a == "End Activity" or a == "end activity":
         return tree.find(".//ns0:end_activity", namespace)
     elif a == "Start Activity" or a == "start activity":

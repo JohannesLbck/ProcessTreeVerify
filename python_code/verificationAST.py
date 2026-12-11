@@ -29,6 +29,8 @@ VERIFICATION_FUNCTIONS = {
     "executed_by_return": executed_by_return,
     "directly_follows": directly_follows,
     "send_exist": send_exist,
+    "send": send_exist,
+    "receive": receive_exist,
     "receive_exist": receive_exist,
     "activity_sends": activity_sends,
     "activity_receives": activity_receives,
