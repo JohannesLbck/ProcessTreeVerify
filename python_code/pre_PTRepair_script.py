@@ -193,37 +193,19 @@ for tag, req in requirements.items():
     # --------------------------------------------------------
     # Verification using the current subscriber logic
     # --------------------------------------------------------
-    try:
-        if semantic_matching:
-            req = replace_labels(
-                req,
-                labels
-            )
-        result, assurance, evidence = verify(
+    # Inject the tree argument once, then match labels once, as in subscriber.py.
+    req = parse_req(req)
+    if semantic_matching:
+        req = replace_labels(
             req,
-            tree=xml,
-            exhaustive=True,
-            return_evidence=True
+            labels
         )
-    except Exception as exc:
-        # Fallback for expressions without explicit
-        # tree arguments, as implemented in subscriber.py.
-        logger.info(
-            f"Initial verification of {tag} failed: {exc}. "
-            f"Retrying with parse_req()."
-        )
-        req = parse_req(req)
-        if semantic_matching:
-            req = replace_labels(
-                req,
-                labels
-            )
-        result, assurance, evidence = verify(
-            req,
-            tree=xml,
-            exhaustive=True,
-            return_evidence=True
-        )
+    result, assurance, evidence = verify(
+        req,
+        tree=xml,
+        exhaustive=True,
+        return_evidence=True
+    )
     # --------------------------------------------------------
     # Verification result
     # --------------------------------------------------------

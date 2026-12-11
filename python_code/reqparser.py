@@ -14,6 +14,7 @@
 #    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 ## Methods for parsing the Requirements from whatever language we choose
+import ast
 import json
 import re
 
@@ -31,11 +32,22 @@ def parse_requirements(req):
     req = json.loads(req)
     return req
 
+class _TreeInjector(ast.NodeTransformer):
+    def visit_Call(self, node):
+        node = self.generic_visit(node)
+        already_has_tree = bool(node.args) and isinstance(node.args[0], ast.Name) and node.args[0].id == "tree"
+        if not already_has_tree:
+            node.args.insert(0, ast.Name(id="tree", ctx=ast.Load()))
+        return node
+
 ## enables writing an ast without the tree in every method as it would be in a proper object oriented implementation 
+## Works on the parsed expression, so parentheses inside quoted labels (e.g. 'Assess creditworthiness (AI)') are untouched,
+## and expressions that already pass tree explicitly are returned unchanged
 def parse_req(string):
-    result = []
-    for word in string.split("("):
-        word = f'(tree, {word}'
-        result.append(word)
-    result = " ".join(result)
-    return result[7:]
+    try:
+        expr = ast.parse(string, mode="eval")
+    except SyntaxError:
+        return string
+    expr = _TreeInjector().visit(expr)
+    ast.fix_missing_locations(expr)
+    return ast.unparse(expr)

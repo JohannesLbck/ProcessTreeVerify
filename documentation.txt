@@ -11,8 +11,8 @@ A custom Class inheriting from ast.NodeVisitor, which defines what type of code 
 HashTable - hashmap.py
 A Class which implements a standard hashmap for storing previous processes on disk. Currently no further use, but can in the future be used to implement verification algorithms that only look at the changed part in a process.
 The Modules are:
-compliancesub.py
-The “Main” module, which contains the compliance subscriber. Started via python3 compliancesub.py. Connected to all other modules / classes. Contains the code for the subscriber, for the iterating over the requirements and a little code-piece for making the service run in the background. The little code-piece is created by the author(s) and has been used for various projects under a MIT license.
+subscriber.py
+The “Main” module, which contains the compliance subscriber. Started via python3 subscriber.py (see the README for --status, --stop and --foreground). Connected to all other modules / classes. Contains the code for the subscriber, for the iterating over the requirements and a little code-piece for making the service run in the background. The little code-piece is created by the author(s) and has been used for various projects under a MIT license.
 annotated_verification.py
 The main verification class which is used by the MethodValidator to verify requirements. It contains all the Methods that are under Verification Methods below. It's designed as a module, such that it can be replaced by a potential explicit_verification.py when the annotated way of verifying is not desired.
 tester.py

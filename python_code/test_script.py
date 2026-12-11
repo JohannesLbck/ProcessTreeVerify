@@ -30,7 +30,7 @@ from LogHandler import LogHandler
 from semantic_matching import extract_labels, replace_labels
 from util import transform_log, exists_by_label, get_ancestors, compare_ele, add_start_end, combine_sub_trees
 from tester import run_tests
-from reqparser import parse_requirements
+from reqparser import parse_requirements, parse_req
 from verificationAST import verify
 
 logger = logging.getLogger("Top Level")
@@ -86,13 +86,15 @@ pre_parsing_assurance = logger.get_assurance_level()
 logger.info(f"The global assurance level is {pre_parsing_assurance}")
 logger.reset_assurance_level()
 verified_requirements = []
-for counter, req in enumerate(requirements):
+for tag, req in requirements.items():
+    # Inject the tree argument once, then match labels once, as in subscriber.py
+    req = parse_req(req)
     if semantic_matching:
         req = replace_labels(req, labels_data, verbose=True)
-    logger.info(f"Verifying Requirement R{counter+1}: {req}")
+    logger.info(f"Verifying Requirement {tag}: {req}")
     result, assurance = verify(req, tree=xml)
     ## Message with Assurance Level
-    message = f"Requirement R{counter+1} is {bool(result)} with assurance level {assurance}"
+    message = f"Requirement {tag} is {bool(result)} with assurance level {assurance}"
     ## Message without Assurance level
     ##message = f"Result: Requirement R{counter} is {bool(result)}"
     logger.info(message)

@@ -69,6 +69,10 @@ def _best_label_match(candidate_label, labels, tree_label_embeddings, verbose=Fa
     if candidate_label.lower() in SPECIAL_LABELS:
         return None
 
+    # Exact matches need no embedding lookup and no replacement message
+    if candidate_label in labels:
+        return candidate_label
+
     quoted_embedding = _get_model().encode(candidate_label)
     similarities = cos_sim(quoted_embedding, tree_label_embeddings)[0]
 
