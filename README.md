@@ -54,17 +54,20 @@ Any subsequent change to the model triggers verification. Logs appear at [cpee.o
 
 ## (C) Local Testing Script
 
+The project uses [uv](https://docs.astral.sh/uv/) for Python and dependency management (`pyproject.toml`, `uv.lock`).
+
 ```bash
 git clone https://github.com/JohannesLbck/ProcessTreeVerify.git
+cd ProcessTreeVerify
+uv sync                                  # creates .venv with the pinned dependencies
 cd python_code
-pip install -r requirements.txt          # optional venv recommended
-python3 test_script.py ../RunningExample/Running_Example.xml
+uv run python test_script.py ../RunningExample/Running_Example.xml
 ```
 
 Any XML from the composite dataset or hub can be used in place of the running example. Add `-semantic` to enable semantic label matching (useful for the `*adjusted.xml` dataset files which contain intentionally perturbed activity labels):
 
 ```bash
-python3 test_script.py ../CompositeDataset/HaarmannetAL2021adjusted.xml -semantic
+uv run python test_script.py ../CompositeDataset/HaarmannetAL2021adjusted.xml -semantic
 ```
 
 ---
@@ -73,12 +76,13 @@ python3 test_script.py ../CompositeDataset/HaarmannetAL2021adjusted.xml -semanti
 
 ```bash
 git clone https://github.com/JohannesLbck/ProcessTreeVerify.git
+cd ProcessTreeVerify
+uv sync --frozen
 cd python_code
-pip install -r requirements.txt
-python3 subscriber.py                    # start daemon (port 9321)
-python3 subscriber.py --status           # check status
-python3 subscriber.py --stop             # stop daemon
-python3 subscriber.py --foreground       # debug/foreground mode
+uv run python subscriber.py                    # start daemon (port 9321)
+uv run python subscriber.py --status           # check status
+uv run python subscriber.py --stop             # stop daemon
+uv run python subscriber.py --foreground       # debug/foreground mode
 ```
 
 Point the subscription URL at your endpoint instead of the hosted one. We recommend nginx for port forwarding and Let's Encrypt for TLS.
@@ -95,12 +99,12 @@ Replication instructions are in the `ComparativeEval/` directory.
 
 Renders requirements from a JSON file or CPEE XML as AST diagrams via [Graphviz](https://graphviz.org/).
 
-**Prerequisites:** `pip install graphviz` + the Graphviz system package (`apt`/`dnf install graphviz`).
+**Prerequisites:** the Graphviz system package (`apt`/`dnf install graphviz`); the `graphviz` Python package is installed by `uv sync`.
 
 ```bash
-python drawast.py CompositeDataset/DCR/requirementsmapping.json
-python drawast.py RunningExample/Running_Example.xml
-python drawast.py myprocess.xml --output-dir /tmp/asts --format pdf
+uv run python drawast.py CompositeDataset/DCR/requirementsmapping.json
+uv run python drawast.py RunningExample/Running_Example.xml
+uv run python drawast.py myprocess.xml --output-dir /tmp/asts --format pdf
 ```
 
 | Flag | Description |

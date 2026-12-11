@@ -1,0 +1,35 @@
+[project]
+name = "process-tree-verifier"
+version = "0.1.0"
+description = "Process Tree Verifier (PTV): compliance verification of CPEE process trees"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "bigtree==0.25.1",
+    "fastapi==0.115.11",
+    "pydantic==2.10.6",
+    "python-dateutil==2.8.2",
+    "requests==2.32.3",
+    "uvicorn==0.34.0",
+    "python-multipart==0.0.20",
+    "PyYAML==6.0.2",
+    "sentence-transformers==3.4.1",
+    # drawast.py (also needs the Graphviz system package)
+    "graphviz",
+    # declared directly so it can be pinned to the CPU-only build below
+    "torch",
+]
+
+[tool.uv]
+# Scripts run from python_code/ and import each other directly; this is not an installable package.
+package = false
+
+# The default Linux torch wheels bundle CUDA libraries (several GB). The semantic
+# label matching model is small, so use the CPU-only build on Linux.
+[tool.uv.sources]
+torch = { index = "pytorch-cpu", marker = "sys_platform == 'linux'" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
